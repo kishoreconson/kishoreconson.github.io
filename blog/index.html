@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>An architect, a month, and a Kerala puzzle game – Kishore Conson</title>
-<meta name="description" content="An engineering case study: how an architect who had never built a game shipped Auto Chettan, a 3D Kerala puzzle game, using Claude as the build tool.">
+<title>I built a game in a month without knowing how to build games – Kishore Conson</title>
+<meta name="description" content="An architect who had never built a game made Auto Chettan, a 3D Kerala puzzle game, with Claude. The whole journey, from a grey screen to version 2.1.0.">
 <link rel="icon" href="../icon.png">
 <style>
   :root { --bg:#FAFAF7; --ink:#20252B; --muted:#5F666E; --accent:#28745B; --line:#E3E3DC; --serif:"Source Serif 4",Charter,"Iowan Old Style",Cambria,Georgia,serif; }
@@ -71,6 +71,9 @@
   dialog { border:0; padding:0; background:transparent; max-width:96vw; max-height:94vh; }
   dialog::backdrop { background:rgba(20,22,26,.88); }
   dialog img { max-height:92vh; width:auto; cursor:zoom-out; }
+  .pair { max-width:640px; grid-template-columns:1fr 1fr; }
+  .pair figure:last-child { grid-column:auto; width:auto; justify-self:auto; }
+  .solo { max-width:340px; }
 </style>
 </head>
 <body>
@@ -78,105 +81,207 @@
 <div class="site"><a href="../"><strong>Kishore Conson</strong></a><a href="https://play.google.com/store/apps/details?id=com.theconson.autochettan">Get the game</a></div>
 
 <nav class="toc" aria-label="Contents">
-  <a href="#why">Why this started</a>
-  <a href="#built">What I built</a>
-  <a href="#decisions">Engineering decisions</a>
-  <a href="#worked">How we worked</a>
+  <a href="#plan">Start with a plan</a>
+  <a href="#studio">Claude as a tiny studio</a>
+  <a href="#day1">The first day</a>
+  <a href="#look">Picking a look</a>
+  <a href="#solver">Proven solvable</a>
+  <a href="#3d">Going 3D</a>
+  <a href="#testers">The testers</a>
+  <a href="#paint">A quiz and new paint</a>
+  <a href="#rides">Town Rides</a>
+  <a href="#two">Version 2.0</a>
+  <a href="#towns">Rebuilding the towns</a>
+  <a href="#tools">The tools</a>
   <a href="#wrong">What went wrong</a>
-  <a href="#learned">What I learned</a>
+  <a href="#try">If you try this</a>
 </nav>
 
 <article>
 <header class="col hero">
-  <p class="kicker">Engineering</p>
-  <h1>An architect, a month, and a Kerala puzzle game</h1>
-  <p class="standfirst">I design software systems for a living and had never built a game. A month after the first commit, Auto Chettan is a 3D puzzle and driving game set across Kerala.</p>
-  <div class="meta"><span>Kishore Conson</span><span>5 min read</span></div>
+  <p class="kicker">Building Auto Chettan</p>
+  <h1>I built a game in a month without knowing how to build games</h1>
+  <p class="standfirst">I'm an architect. Game engines were never part of the job description.</p>
+  <div class="meta"><span>Kishore Conson</span><span>Updated 29 December 2026, for version 2.1.0</span><span>12 min read</span></div>
 </header>
 
 <figure class="wide">
-  <button type="button"><img src="store-3-town-rides.jpg" width="1600" height="900" alt="The auto driving through a town"></button>
-  <figcaption>Town Rides: pick up a passenger and find your way through the town.</figcaption>
+  <button type="button"><img src="ride-vagamon.jpg" width="1600" height="713" alt="The auto at a bus stand in Vagamon, where a college student is getting in"></button>
+  <figcaption>Vagamon, version 2.1.0. The college student getting in asks: “Do you take UPI, chetta?”</figcaption>
 </figure>
 
 <div class="col">
   <div class="metrics">
     <div><b>10</b>Kerala towns</div>
     <div><b>240</b>puzzles</div>
-    <div><b>250+</b>pull requests</div>
-    <div><b>~2,000</b>tests</div>
+    <div><b>300+</b>pull requests</div>
+    <div><b>3,200+</b>tests I didn't write</div>
   </div>
 
-  <h2 id="why"><a href="#why">Why this started</a></h2>
-  <p>I used Claude as my build tool. It wrote the code. The calls on what to build, how it should be shaped and what to refuse were mine.</p>
-  <p>The idea is small and local: a little auto-rickshaw is stuck in a jammed Kerala car park. Slide the cars, jeeps, buses and lorries out of the way, drive out, and carry on to the next town.</p>
+  <p>On 29 November I made the first commit of a game I had no idea how to build. Before long it was a 3D puzzle game in Google Play's closed testing, and I wrote about it here. A month in, it has ten Kerala towns, 240 puzzles, streets you can drive around in the rain, and a daily quiz.</p>
+  <p>It's called <strong>Auto Chettan</strong>. You slide cars and buses out of a jammed Kerala car park so a little yellow-and-green auto-rickshaw can escape. Then you go to the next town and do it all again.</p>
+  <p>Claude did the building. I did the deciding, the phone-testing and a lot of typing "Yes, merge it". Here's how that actually went.</p>
 
-  <h2 id="built"><a href="#built">What I built</a></h2>
-  <p>Ten towns make up the road trip, each with its own scenery and landmarks. <strong>Classic</strong> puzzles keep vehicles in their lanes. <strong>Adventure</strong> puzzles add diagonal cycles and odd-shaped yards, with 18 optional Tough Roads for those who want more.</p>
-</div>
+  <h2 id="plan"><a href="#plan">Start with a plan, not a prompt</a></h2>
 
-<div class="wide row">
-  <figure><button type="button"><img src="store-1-puzzle.jpg" width="640" height="1138" alt="A parking puzzle board full of vehicles" loading="lazy"></button><figcaption>A jammed yard: every vehicle moves only along its own line.</figcaption></figure>
-  <figure><button type="button"><img src="store-2-menu.jpg" width="640" height="1138" alt="Auto Chettan main menu" loading="lazy"></button><figcaption>The menu, with the name in Malayalam too.</figcaption></figure>
-  <figure><button type="button"><img src="store-6-road-trip.jpg" width="640" height="1138" alt="The Kerala road trip screen" loading="lazy"></button><figcaption>The road trip: progress and stars for each town.</figcaption></figure>
-</div>
+  <p>Before any code, I had two plain documents: what the game is, who it's for, and the boring decisions. A 6×6 sliding puzzle. Android first, because that's the phone in my pocket. No login, works offline.</p>
+  <p>For the engine it came down to Unity or Godot. I went with Unity because of one thing: it has an official Claude Code plugin, so Claude can drive the editor directly. It also helped that I'm comfortable reading C# and that Unity has solid Android tooling. But the plugin decided it, and it turned out to be the single biggest unlock of the whole project.</p>
+  <p>(The plan also said "paid app, no ads". That lasted about a week. More on that later.)</p>
 
-<div class="col">
-  <p>Between puzzles there is an endless drive, town rides, a daily quiz, stars, a chai shop and a postcard album.</p>
-</div>
+  <h2 id="studio"><a href="#studio">Claude as a tiny studio</a></h2>
 
-<div class="wide row">
-  <figure><button type="button"><img src="store-4-free-drive.jpg" width="640" height="1138" alt="Free Drive on a forest road" loading="lazy"></button><figcaption>Free Drive: dodge traffic and collect chai.</figcaption></figure>
-  <figure><button type="button"><img src="store-7-quiz.jpg" width="640" height="1138" alt="The Daily Quiz" loading="lazy"></button><figcaption>The Daily Quiz: ten questions a day.</figcaption></figure>
-  <figure><button type="button"><img src="store-8-garage.jpg" width="640" height="1138" alt="The garage with vehicles" loading="lazy"></button><figcaption>The garage: vehicles to unlock and drive.</figcaption></figure>
-</div>
-
-<div class="col">
-  <h2 id="decisions"><a href="#decisions">The engineering decisions</a></h2>
-  <p>The code is layered and dependencies point one way. The rules are not allowed to reference Unity at all.</p>
-  <ul class="arch">
-    <li><strong>Unity scenes and UI</strong><span>Menu, level select, gameplay, driving: what the player sees and touches.</span></li>
-    <li><strong>Game runtime</strong><span>3D views, camera, input, audio, ads, saves.</span></li>
-    <li class="core"><strong>Plain C# rule libraries</strong><span>Board model, solver, level generator, driving simulation. Decides what is legal.</span></li>
-    <li><strong>Game data</strong><span>Levels, roads, theme tokens, game settings.</span></li>
+  <p>An hour in, I asked Claude for a plan of the next five steps and said I wanted the bigger model planning and cheaper ones building. That became the rhythm for the whole project:</p>
+  <ul>
+    <li><strong>Opus</strong> wrote a short spec for each step and reviewed every pull request against it.</li>
+    <li><strong>Sonnet</strong> built the step, ran the tests, tried it on my phone and opened the pull request.</li>
+    <li><strong>Me:</strong> I read the summary, played the build and said "Yes, merge it". Or didn't.</li>
   </ul>
-  <p>Keeping the rules apart from the pictures paid off when the game went from 2D to 3D: the look changed and the rules didn't.</p>
-  <dl>
-    <dt>Prove levels</dt><dd>Levels are generated, then checked by a solver for solvability and fewest moves. The Help button reuses the solver from wherever you are stuck.</dd>
-    <dt>Offline first</dt><dd>No login and no server of my own: less to run, secure and answer for.</dd>
-    <dt>Unity over Godot</dt><dd>I read C# comfortably, the Android tooling is mature and Claude could drive the editor.</dd>
-    <dt>Theme and content as data</dt><dd>Colours, sizes and levels live in files, so a change of mind is a small edit.</dd>
-    <dt>Safe saves, safe failures</dt><dd>One versioned save file with a backup. Ads and purchases have do-nothing fallbacks.</dd>
-    <dt>Art and sound from source</dt><dd>SVG art, Blender models built from Python scripts, sound effects generated by code.</dd>
-    <dt>Saying no</dt><dd>Analytics parked when it cost too much speed. Play Games Services skipped. Ads kept gentle.</dd>
-  </dl>
+  <p>Each builder also left a "lessons" note for the next one, so the same mistake rarely happened twice. It felt less like prompting and more like running a very fast, very polite team.</p>
 
-  <h2 id="worked"><a href="#worked">How we worked</a></h2>
-  <p>This isn't a rulebook. It's the way we worked, and it got us to a minimum viable product that we could keep improving.</p>
+  <h2 id="day1"><a href="#day1">The first day: from grey screen to road trip</a></h2>
+
+  <p>Claude installed Git, set up the Unity project and pushed the first build to my phone before I'd finished my coffee. It showed a grey screen. Very exciting.</p>
+  <p>I said as much ("in the mobile I can only see the gray screen"), and ten minutes later there was a board with coloured blocks. By the afternoon I could drag cars around, undo moves and clear 10 levels.</p>
+  <p>Then I shared a concept image of a Kerala road trip game. What if you park, solve, drive to the next town, repeat? Claude gave me two options: a route map of puzzle packs now, or an actual driving game between stops later. I picked the map. That one choice gave the game its personality: Alappuzha's backwaters, Varkala's cliffs, Athirappilly's waterfalls, Munnar's tea hills and Wayanad's forests.</p>
+  <p>By that evening there were menus, settings, a logo and a full colour theme. I also hit my first usage limit. It would not be the last.</p>
+
+  <h2 id="look"><a href="#look">Picking a look without being an artist</a></h2>
+
+  <p>I'm not a game artist, so every visual decision worked the same way: Claude made options, I pointed at one.</p>
+  <p>It researched styles and came back with "Kerala Sunset Sticker": thick outlines, flat colours, chunky yellow buttons, sunset skies. All the colours and sizes live in one settings file, so changing my mind is a one-line edit. Claude proved it by turning every button magenta. (We changed it back.)</p>
+  <p>The art itself was drawn as code, so nothing needed a designer. The sounds were generated by code too, including the auto's "paam paam" horn. Even the Malayalam shop signs are real Malayalam. The first attempt mangled the letters, Claude found a text library that fixed it, and I played proofreader.</p>
+  <p>Whenever I wasn't sure, I asked for mockups. "Make a mockup of 1, 2 and 3" got me three phone screens side by side. "1 + 2 combined" got built. That's the whole design process, and I'd recommend it to anyone.</p>
+
+  <h2 id="solver"><a href="#solver">Every puzzle is proven solvable (by a computer, not me)</a></h2>
+
+  <p>This is the clever bit, and I wrote none of it.</p>
+  <p>The puzzle rules live in plain code with no graphics attached, so they can be tested on their own. On top of that sits a solver that tries every possible move until the auto escapes. It tells us whether a level can be solved and the fewest moves it takes.</p>
+  <p>So I never designed a level. A generator makes thousands of random boards, the solver checks them, and only the ones in the right difficulty range survive. Tests even make sure each new town starts easier than the last one ended.</p>
+  <p>The nicest side effect was the Help button. I asked for "Auto Chettan shows up and finishes the level for you". Since the solver already knew the answer, that was mostly animation.</p>
+
+  <h2 id="3d"><a href="#3d">Going 3D, faster than I expected</a></h2>
+
+  <p>Within the first week the 2D game was done: 35 puzzles across five towns, plus the little driving game between stops that I'd parked as "later". Naturally, I then asked: how hard would 3D be?</p>
+  <p>The answer was the most useful thing I learned on this project. Because the rules, solver and levels had no graphics baked in, almost all the code carried over. Only the look had to change.</p>
+  <p>We brainstormed first. Claude sketched a few styles, suggested free toy-car models from Kenney as a base, and built an interactive mockup with a camera-tilt slider so I could judge it myself. My big creative input was "Go at 55°".</p>
+  <p>Then the car parks became little dioramas: a wooden jetty over the backwaters, a cliff top with a lighthouse, a muddy lot by a waterfall. The auto got a driver who leans out and waves when you win. I complained the driving camera "looks weird", got four options rendered side by side, and picked one.</p>
+</div>
+
+<div class="wide row pair">
+  <figure><button type="button"><img src="varkala-puzzle.png" width="1080" height="1920" alt="An early Varkala puzzle: get the auto out past the cars, bus and lorry" loading="lazy"></button><figcaption>An early Varkala level, on a cliff-top car park with a lighthouse.</figcaption></figure>
+  <figure><button type="button"><img src="drive-to-varkala.png" width="1080" height="1920" alt="The early drive between towns: the auto on a coastal road, collecting chai and dodging a goat" loading="lazy"></button><figcaption>The early drive to Varkala: grab the chai, mind the goat.</figcaption></figure>
+</div>
+
+<div class="col">
+
+  <h2 id="mile"><a href="#mile">The unglamorous last mile</a></h2>
+
+  <p>Remember "paid app, no ads"? I changed my mind. The game went free, with a few gentle ads and a small one-time "Remove Ads" purchase.</p>
+  <p>Claude set the ads up for kids: no ads in the first few levels, a cool-down between them, nothing personalised, and they're tested with a fake ad screen first.</p>
+  <p>One week after the first commit, version 1.0 was submitted to Google Play's closed test.</p>
+
+  <h2 id="testers"><a href="#testers">Then the testers got involved</a></h2>
+
+  <p>The second week was all about listening. Testers were kind but honest, and each piece of feedback turned into an update within a day or so.</p>
+  <ul>
+    <li><strong>"It looks good, but it gets boring."</strong> Fair. We added 1–3 stars per level, a chai shop to paint your auto, a postcard album of Kerala facts, and rare surprise visitors like a festival elephant.</li>
+    <li><strong>"It's a bit too difficult."</strong> Every town now has 12 levels, mostly easy, with the old hard ones kept as optional "Tough Roads".</li>
+    <li><strong>"The app is a bit noisy."</strong> Turned everything down. Then, at my request, turned it down another 25%.</li>
+  </ul>
+  <p>I added a couple of my own too: a new town (Bekal Fort) on bigger boards, and Free Drive, an endless road with lives, power-ups and unlockable vehicles.</p>
+  <p>New versions were going out almost daily.</p>
+
+  <h2 id="paint"><a href="#paint">A new coat of paint and a daily quiz</a></h2>
+
+  <p>I didn't stop. Version 1.8.0 was the biggest change in how the game looked since it went 3D. The menu, map, level picker and end screens were redrawn from mockups, one reviewed pull request at a time. Claude drew three logos as code and I picked the highway sign with the auto driving out over it.</p>
+  <p>It also brought the Daily Quiz: ten questions a day on Kerala's places, history, festivals, Malayalam movies and India, from a bank of 1,000. There's a fact after every answer, a streak to keep, and a climb from Tourist to Kerala Legend.</p>
+  <p>And some things only came from playing it. My bug report was "the water puddles and potholes are too square so looks fake". They're oval now.</p>
+</div>
+
+<div class="wide row pair">
+  <figure><button type="button"><img src="new-menu.png" width="540" height="1200" alt="The main menu of version 1.8: the highway-sign logo, the auto and an elephant" loading="lazy"></button><figcaption>The 1.8 menu, with the highway-sign logo.</figcaption></figure>
+  <figure><button type="button"><img src="daily-quiz.png" width="540" height="1200" alt="The Daily Quiz home on day 1" loading="lazy"></button><figcaption>Day 1 of the Daily Quiz.</figcaption></figure>
+</div>
+
+<div class="col">
+
+  <h2 id="rides"><a href="#rides">Week three: actually driving the auto</a></h2>
+
+  <p>Until now the driving was all swiping between lanes. In Town Rides you turn the phone sideways and drive the auto yourself: pick up a passenger, follow the map, drop them where they ask.</p>
+  <p>The first town was Alappuzha. Claude built the roads, buildings and passengers in Blender by writing Python scripts, then brought them into Unity. The steering took the most back and forth. We tried a helper that made the turns for you, went through a few versions of it, and then threw it out. The steering is entirely yours now, by arrows, wheel or tilt.</p>
+  <p>It went from plan to release in no time. Five more towns followed quickly, and then Trivandrum, with planes at the airport.</p>
+  <p>That week also gave us the sneakiest bug so far. The game was supposed to tell players about a new version, and never did. The step that shrinks the app for release had been quietly throwing the update code away. The release script now refuses to build an app without it.</p>
+
+  <h2 id="two"><a href="#two">Version 2.0, and learning to remove things</a></h2>
+
+  <p>By now the game had grown one screen at a time, and it showed. So 2.0 redrew every screen in one style, with one set of icons.</p>
+  <p>It also took something out. Remember the little drive between towns, the one with the goat? Gone. You finish a puzzle and go straight to the next one.</p>
+  <p>Right behind it came Adventure puzzles, where cycles ride diagonally and the yards are odd shapes. The solver learned the new rules, so those are proven solvable too. I asked for three more towns, told Claude not to wait for my replies, and Kochi, Kozhikode and Vagamon arrived. That made ten towns and 240 puzzles.</p>
+  <p>Google approved the game for production around the same time.</p>
+
+  <h2 id="towns"><a href="#towns">Week four: making each town feel like itself</a></h2>
+
+  <p>The towns had landmarks, but the streets between them looked much the same everywhere. In a game about Kerala, that is a miss.</p>
+  <p>So version 2.1.0 rebuilds all ten, area by area. There are 86 areas, and Trivandrum alone has 14, from Chalai Market to the fishing coast at Vizhinjam. Claude made the area maps and models first, then dressed Trivandrum, then the other nine towns in one go. I drove around on my phone and said the usual three words.</p>
+</div>
+
+<div class="wide row">
+  <figure><button type="button"><img src="ride-rain.jpg" width="1000" height="702" alt="Driving through Trivandrum in the rain" loading="lazy"></button><figcaption>Rain on the way to University College, Trivandrum.</figcaption></figure>
+  <figure><button type="button"><img src="ride-dusk.jpg" width="1000" height="702" alt="Driving through Trivandrum at dusk" loading="lazy"></button><figcaption>The same part of town at dusk.</figcaption></figure>
+  <figure><button type="button"><img src="ride-night.jpg" width="1000" height="702" alt="Driving through Trivandrum at night with lit windows" loading="lazy"></button><figcaption>And at night, with the windows lit.</figcaption></figure>
+</div>
+
+<div class="col">
+
+  <p>There's day, evening, night and rain now. People wait at the stops. Passengers talk ("Late aayi chetta, bell adikkum!" says the school kid), and each town has regulars who remember their last ride with you.</p>
+  <p>The puzzles got a share of it too: 105 of the 138 Classic and Tough Roads boards now have a real place from the town behind them.</p>
+</div>
+
+<div class="wide solo">
+  <figure><button type="button"><img src="puzzle-palayam.jpg" width="640" height="1138" alt="A parking puzzle with the mosque, temple and church of Palayam behind it" loading="lazy"></button><figcaption>A puzzle in Palayam, Trivandrum, with its mosque, temple and church behind.</figcaption></figure>
+</div>
+
+<div class="col">
+
+  <p>And I hid Free Drive. It works, it's all still there, but it's behind a switch, and the Drive button now goes straight to the towns.</p>
+
+  <h2 id="speed"><a href="#speed">Two phones, two wrong guesses</a></h2>
+
+  <p>All that scenery has to run on a real phone, and this is where the last week got interesting.</p>
+  <p>On an older phone, rides kept freezing for a moment. Too many trees, obviously. Claude halved the triangles in a typical view, and it still froze. The real cause was the graphics driver, which handed back about 22 MB of memory and asked for it again on every single frame. Switching from Vulkan to OpenGL all but ended it.</p>
+  <p>Then a newer, faster phone started skipping frames in busy streets. That one was funnier. At 30 frames a second the game looked so easy that the phone slowed itself down to save power, and then got caught out by the next busy junction. Now the game tells Android how hard it's working. In the busiest part of the same test ride, 10 skipped frames became none.</p>
+
+  <h2 id="tools"><a href="#tools">The tools that did the heavy lifting</a></h2>
+
+  <p>Claude on its own writes code. Claude plugged into the right tools can build, test, install and look at the result. That difference is everything. The ones that mattered most:</p>
+  <ul>
+    <li><strong>Unity's official Claude Code plugin.</strong> Claude drove the editor: compiling, running tests, taking screenshots, building the app.</li>
+    <li><strong>Blender, run from Python scripts.</strong> Vehicles, animals, buildings and landmarks, all built by code.</li>
+    <li><strong>GitHub CLI.</strong> Every change went in as a pull request I could approve from chat. More than 300 of them.</li>
+    <li><strong>ADB (Android's debugging bridge).</strong> Claude installed builds on my phone, played levels by simulating swipes, read crash logs and backed up my save file before anything risky.</li>
+    <li><strong>Artifacts for mockups.</strong> Side-by-side designs and an interactive 3D preview I could open on my phone.</li>
+    <li><strong>One release script.</strong> It checks, builds, signs and uploads to Google Play, after I say go.</li>
+    <li><strong>Memory, custom skills and scheduled tasks</strong>, so a fresh session remembered past decisions, and an overnight build could pick itself back up after a usage limit reset.</li>
+  </ul>
+
+  <h2 id="wrong"><a href="#wrong">What went wrong (because something always does)</a></h2>
+
+  <p>I hit the usage limit again and again, usually mid-step. Unity froze once on a pop-up nobody could click. Two Claude sessions sharing a folder tripped over each other's files, so now each one gets its own. A branch vanished during a merge and had to be put back. None of it was a disaster, because every change was small, reviewed and easy to undo.</p>
+  <p>And some things stayed with me, as they should: the ideas, the design calls, whether a level actually felt fun, and anything involving my accounts, money or passwords.</p>
+
+  <h2 id="try"><a href="#try">If you're thinking of trying this</a></h2>
+
   <ol>
-    <li><strong>We wrote the idea down:</strong> the game, the player and what it would not do.</li>
-    <li><strong>We separated rules from visuals</strong>, so the rules could be tested without the game running.</li>
-    <li><strong>We connected the AI to the engine.</strong> With Unity's Claude Code plugin and command-line tools, Claude compiled, ran tests, took captures and built the app.</li>
-    <li><strong>We made art by script.</strong> Claude ran Blender from Python scripts and exported the models into Unity.</li>
-    <li><strong>We let machines cross-check:</strong> a solver for levels, tests for rules, renders reviewed before models went in.</li>
-    <li><strong>We tested on a real phone.</strong> With ADB, Claude installed builds, simulated swipes, read crash logs and backed up the save file first.</li>
-    <li><strong>We shipped in small steps:</strong> a spec, a pull request, a check, a merge.</li>
+    <li><strong>Write the plan before the first prompt.</strong> A page of clear decisions saves days.</li>
+    <li><strong>Pick tools Claude can actually drive.</strong> If it can't build, test and see the result, you become the middleman.</li>
+    <li><strong>Keep the logic separate from the looks.</strong> That's why going 3D wasn't a rewrite.</li>
+    <li><strong>Let the computer prove things.</strong> Solvable levels, fair roads, the difficulty curve. Your job is deciding what's fun.</li>
+    <li><strong>Ask for pictures before building.</strong> Mockups are cheap; rebuilding is not.</li>
+    <li><strong>Measure before you fix.</strong> The obvious cause was wrong both times.</li>
+    <li><strong>Be willing to take things out.</strong> Two of my driving modes are gone or hidden, and the game is simpler for it.</li>
+    <li><strong>Ship early and listen.</strong> My three best early improvements came from testers, not from me.</li>
   </ol>
-  <p>A stronger model planned and reviewed; a cheaper one built. My part was to read the summary, play the build and say "Yes, merge it". Or not.</p>
-
-  <h2 id="wrong"><a href="#wrong">What went wrong, and other details</a></h2>
-  <p>Usage limits stopped work mid-step. Two sessions sharing a folder tripped over each other. An in-app update prompt did not work until the cause was traced to code shrinking. Small, reviewed changes made each of these cheap to fix.</p>
-  <h3>The magenta buttons</h3>
-  <p>To prove the theme file worked, Claude turned every button magenta. (We changed it back.)</p>
-  <h3>Malayalam shop signs</h3>
-  <p>The signs are real Malayalam. The first attempt mangled the letters; a text library fixed it and I proofread.</p>
-  <h3>Square potholes</h3>
-  <p>My bug report was that "the puddles and potholes are too square so looks fake". They are oval now.</p>
-
-  <h2 id="learned"><a href="#learned">What I learned</a></h2>
-  <blockquote>Your job doesn't go away. It moves to deciding, reviewing and refusing.</blockquote>
-  <p>Testers changed the game. They said it got boring, so it gained stars, a chai shop and a postcard album. They said it was too hard, so every town became mostly easy. They said it was noisy, so it got quieter.</p>
-  <p>To another architect I'd say: choose tools the AI can build, run and check by itself; keep the core logic independent; make correctness something a machine can prove; ship small and listen.</p>
+  <p>A month in, the way of working hasn't changed: a short plan, one step at a time, a build on my phone, and "Yes, merge it".</p>
 
   <p class="play" id="get"><a href="https://play.google.com/store/apps/details?id=com.theconson.autochettan">Download Auto Chettan on Google Play →</a></p>
 
@@ -188,7 +293,7 @@
 
 <dialog aria-label="Enlarged screenshot"><img alt=""></dialog>
 <script>
-  var bar = document.getElementById('progress'), toc = document.querySelector('.toc'), why = document.getElementById('why'), end = document.querySelector('footer');
+  var bar = document.getElementById('progress'), toc = document.querySelector('.toc'), why = document.getElementById('plan'), end = document.querySelector('footer');
   function onScroll() {
     var d = document.documentElement;
     bar.style.width = 100 * d.scrollTop / Math.max(1, d.scrollHeight - d.clientHeight) + '%';
